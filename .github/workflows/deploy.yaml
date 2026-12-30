@@ -25,6 +25,13 @@ jobs:
           npm prune --omit=dev
           npx prisma generate
 
+      - name: Run migrations
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          npx prisma migrate deploy
+
       - name: Prepare the package
         run: |
           mkdir __package
@@ -34,8 +41,11 @@ jobs:
           cp run.sh __package
           cp package.json __package
           cp squarecloud.ignore __package
-          cp package-lock.json __package
 
+          # remove types and other files that are useless to the host's container
+          find __package/node_modules -type f \( -name "*.d.ts" -o -name "*.map" -o -name "*.md" -o -name "*.ts" \) -delete
+          find __package/node_modules -type d \( -name "test" -o -name "tests" -o -name "docs" -o -name ".github" \) -exec rm -rf {} +
+      
       - name: Setup Square Cloud CLI
         uses: squarecloudofc/github-action@v2
         with:
