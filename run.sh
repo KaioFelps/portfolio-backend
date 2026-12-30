@@ -1,4 +1,3 @@
-npm ci --omit=dev --maxsockets=5
-npx prisma migrate deploy
-npx prisma generate
+set -e
+./node_modules/.bin/prisma migrate deploy
 npm run start:prod

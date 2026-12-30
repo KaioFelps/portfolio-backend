@@ -22,11 +22,14 @@ jobs:
           npm ci
           npx prisma generate
           npm run build
+          npm prune --omit=dev
+          npx prisma generate
 
       - name: Prepare the package
         run: |
           mkdir __package
           cp -a dist __package
+          cp -a node_modules __package
           cp -r prisma __package
           cp run.sh __package
           cp package.json __package
