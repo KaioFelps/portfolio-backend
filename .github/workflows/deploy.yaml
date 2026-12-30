@@ -45,6 +45,10 @@ jobs:
           # remove types and other files that are useless to the host's container
           find __package/node_modules -type f \( -name "*.d.ts" -o -name "*.map" -o -name "*.md" -o -name "*.ts" \) -delete
           find __package/node_modules -type d \( -name "test" -o -name "tests" -o -name "docs" -o -name ".github" \) -exec rm -rf {} +
+
+          du -sh __package/dist
+          du -sh __package/node_modules/.prisma 2>/dev/null || true
+          du -sh __package/node_modules/* | sort -hr | head -n 15
       
       - name: Setup Square Cloud CLI
         uses: squarecloudofc/github-action@v2
