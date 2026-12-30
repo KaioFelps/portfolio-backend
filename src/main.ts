@@ -4,7 +4,6 @@ import cookieParser from "cookie-parser";
 import { EnvService } from "./infra/env/env-service";
 import { IHashGenerator } from "./core/crypt/hash-generator";
 import { PrismaService } from "./infra/db/prisma/prisma-service";
-import { run } from "prisma/seed";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -21,6 +20,7 @@ async function bootstrap() {
 
   // seed the database
   if (env.get("NODE_ENV") === "development" && env.get("RUN_DB_SEED")) {
+    const { run } = await import("prisma/seed");
     await run(app.get(PrismaService), app.get(IHashGenerator));
   }
 
