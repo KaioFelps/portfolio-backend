@@ -32,9 +32,8 @@ jobs:
 
       - name: Prune devDependencies
         run: |
-          cp -a node_modules/.prisma /tmp/.prisma-backup 2>/dev/null || true
-          npm prune --omit=dev
-          cp -a /tmp/.prisma-backup node_modules/.prisma 2>/dev/null || true
+          rm -rf node_modules
+          npm ci --omit=dev
 
       - name: Prepare the package
         run: |
