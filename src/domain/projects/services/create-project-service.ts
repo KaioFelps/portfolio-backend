@@ -7,8 +7,8 @@ import { UnauthorizedError } from "@/core/errors/unauthorized-error";
 import { ProjectLinkList } from "../entities/project-link-list";
 import { ProjectLink } from "../entities/project-link";
 import { ProjectTagList } from "../entities/project-tag-list";
-import { ProjectTagFactory } from "test/factories/project-tag-factory";
 import { ITagsRepository } from "@/domain/tags/repositories/tag-repository";
+import { ProjectTag } from "../entities/project-tag";
 
 interface CreateProjectServiceRequest {
   userId: string;
@@ -50,12 +50,7 @@ export class CreateProjectService {
     const tagsFromDb = await this.tagsRepository.findManyByIds(tags);
 
     const projectTagsList = new ProjectTagList(
-      tagsFromDb.map((tag) =>
-        ProjectTagFactory.exec({
-          projectId: project.id,
-          tag,
-        }),
-      ),
+      tagsFromDb.map((tag) => ProjectTag.create({ projectId: project.id, tag })),
     );
 
     const projectLinksList = new ProjectLinkList(
