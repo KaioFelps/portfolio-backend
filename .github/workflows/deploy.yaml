@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 26
@@ -17,20 +18,23 @@ jobs:
       - name: Copy Env Vars
         run: cp .env.sample .env
 
-      - name: Build the application
+      - name: Install & Build
         run: |
           npm ci
           npx prisma generate
           npm run build
-          npm prune --omit=dev
-          npx prisma generate
 
       - name: Run migrations
         env:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx prisma migrate deploy
+
+      - name: Prune devDependencies
         run: |
-          npx prisma migrate deploy
+          cp -a node_modules/.prisma /tmp/.prisma-backup 2>/dev/null || true
+          npm prune --omit=dev
+          cp -a /tmp/.prisma-backup node_modules/.prisma 2>/dev/null || true
 
       - name: Prepare the package
         run: |
@@ -47,9 +51,8 @@ jobs:
           find __package/node_modules -type d \( -name "test" -o -name "tests" -o -name "docs" -o -name ".github" \) -exec rm -rf {} +
 
           du -sh __package/dist
-          du -sh __package/node_modules/.prisma 2>/dev/null || true
           du -sh __package/node_modules/* | sort -hr | head -n 15
-      
+
       - name: Setup Square Cloud CLI
         uses: squarecloudofc/github-action@v2
         with:
